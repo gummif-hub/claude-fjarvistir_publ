@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Þjórsárskóli · Staðgengjaskráning</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ec; --bg2: #ede9e0; --card: #fff;
+  --ink: #1a1f2e; --ink2: #242b3d;
+  --muted: #7a7f95; --border: #ddd8ce;
+  --teal: #0b7a6e; --teal2: #0e9a8a; --teal-bg: #e5f4f2;
+  --red: #c93636; --red-bg: #fceaea;
+  --green: #1a8c5a; --green-bg: #e5f6ee;
+  --amber: #c07010; --amber-bg: #fef3e0;
+  --blue: #1e56b8; --blue-bg: #e8eefa;
+  --purple: #6b30b8; --purple-bg: #f0ebfa;
+  --shadow: 0 1px 4px rgba(26,31,46,.06),0 4px 20px rgba(26,31,46,.07);
+  --shadow-lg: 0 8px 40px rgba(26,31,46,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+.app-header{background:var(--ink);padding:0 1.5rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.logo{font-family:"DM Serif Display",serif;font-size:1.2rem;color:#fff;letter-spacing:-.2px;}
+.logo span{color:#f0c060;}
+.today-lbl{font-size:.74rem;color:rgba(255,255,255,.38);}
+
+.app-nav{background:var(--ink2);display:flex;padding:0 1.5rem;overflow-x:auto;scrollbar-width:none;}
+.app-nav::-webkit-scrollbar{display:none;}
+.nav-btn{padding:.6rem .95rem;color:rgba(255,255,255,.45);font-size:.8rem;font-weight:500;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .14s;white-space:nowrap;font-family:"DM Sans",sans-serif;}
+.nav-btn:hover{color:rgba(255,255,255,.75);}
+.nav-btn.active{color:#f0c060;border-bottom-color:#f0c060;}
+
+main{max-width:1400px;margin:0 auto;padding:1.5rem;}
+.page{display:none;animation:fadeUp .24s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem;}
+.stat-card{background:var(--card);border-radius:10px;padding:.85rem 1.1rem;box-shadow:var(--shadow);border-left:3px solid var(--border);}
+.stat-card.s-red{border-left-color:var(--red);}
+.stat-card.s-teal{border-left-color:var(--teal);}
+.stat-card.s-green{border-left-color:var(--green);}
+.stat-card.s-amber{border-left-color:var(--amber);}
+.stat-lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.2rem;}
+.stat-val{font-family:"DM Serif Display",serif;font-size:2rem;line-height:1;color:var(--ink);}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-bottom:1.1rem;}
+.toolbar-left{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+.toolbar-right{display:flex;gap:.5rem;flex-wrap:wrap;}
+
+.btn{display:inline-flex;align-items:center;gap:.3rem;padding:.44rem .9rem;border-radius:8px;border:none;font-family:"DM Sans",sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .13s;white-space:nowrap;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:hover{background:var(--teal2);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+.btn-ghost:hover{background:var(--bg2);color:var(--ink);}
+.btn-danger{background:var(--red-bg);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.btn-sm{padding:.24rem .6rem;font-size:.75rem;border-radius:6px;}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border:1.5px solid #e0b060;}
+.btn-amber:hover{background:var(--amber);color:#fff;}
+
+.date-row{display:flex;align-items:center;gap:.65rem;}
+input[type=date]{padding:.42rem .75rem;border:1.5px solid var(--border);border-radius:8px;font-family:"DM Sans",sans-serif;font-size:.83rem;background:var(--bg);outline:none;color:var(--ink);transition:border-color .13s;}
+input[type=date]:focus{border-color:var(--teal);background:#fff;}
+.day-name{font-size:.82rem;color:var(--muted);font-weight:500;}
+
+.plan-scroll{overflow-x:auto;}
+.plan-table{border-collapse:collapse;width:100%;min-width:500px;}
+.plan-table th{background:var(--ink);color:rgba(255,255,255,.7);font-size:.69rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:.7rem .9rem;text-align:left;white-space:nowrap;}
+.plan-table th.time-col{background:var(--ink2);min-width:115px;}
+.plan-table td{border:1px solid var(--border);padding:.4rem .55rem;vertical-align:top;}
+.plan-table td.time-cell{background:var(--bg2);font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap;padding:.55rem .75rem;}
+.plan-table tr.break-row td{background:#faf7f1;}
+.plan-table tr.break-row td.time-cell{background:#f0ece3;}
+
+.assign-box{min-height:46px;border-radius:7px;padding:.32rem .45rem;cursor:pointer;transition:all .12s;}
+.assign-box.needed{background:var(--red-bg);border:1.5px dashed #d98080;}
+.assign-box.needed:hover{background:#f9d8d8;border-color:var(--red);}
+.assign-box.covered{background:var(--green-bg);border:1.5px solid #7ecfaa;}
+.assign-box.covered:hover{background:#d5f0e3;}
+.assign-box.unresolved{background:var(--amber-bg);border:1.5px solid #d4a040;}
+.assign-box.unresolved:hover{background:#fde8b0;}
+.assign-box.free{background:#f8f7f4;border:1.5px solid transparent;cursor:default;}
+.assign-subject{font-size:.78rem;font-weight:600;color:var(--ink);line-height:1.3;}
+.assign-sub-name{font-size:.72rem;color:var(--green);margin-top:.12rem;}
+.assign-mins{font-size:.68rem;color:var(--muted);}
+.assign-hint{font-size:.7rem;color:#c08080;margin-top:.1rem;}
+.assign-unresolved{font-size:.7rem;color:var(--amber);margin-top:.1rem;}
+.assign-free-label{font-size:.72rem;color:#b0a898;font-style:italic;}
+
+/* bulk panel */
+.bulk-panel{background:var(--teal-bg);border:1.5px solid #a0d8d0;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;animation:fadeUp .2s ease;}
+.bulk-chips-row{display:flex;flex-wrap:wrap;gap:.35rem;flex:1;}
+.bulk-chip{padding:.28rem .65rem;border-radius:6px;border:1.5px solid var(--border);font-size:.79rem;font-weight:500;cursor:pointer;background:var(--card);transition:all .12s;font-family:"DM Sans",sans-serif;}
+.bulk-chip:hover{border-color:var(--teal);background:var(--teal-bg);}
+.bulk-chip.sel{border-color:var(--teal);background:var(--teal);color:#fff;}
+
+/* teacher chips in abs modal */
+.teacher-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:.4rem;max-height:280px;overflow-y:auto;padding:.25rem;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);}
+.teacher-chip{padding:.42rem .7rem;border-radius:7px;border:2px solid transparent;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .12s;background:var(--card);text-align:left;font-family:"DM Sans",sans-serif;}
+.teacher-chip:hover{border-color:var(--teal);background:var(--teal-bg);}
+.teacher-chip.selected{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+
+/* picker modal grids */
+.picker-section{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:.5rem 0 .3rem;}
+.picker-section.free-lbl{color:var(--teal);}
+.picker-section.busy-lbl{color:var(--muted);border-top:1px solid var(--border);margin-top:.4rem;}
+.sub-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.4rem;}
+.sub-card{border:2px solid var(--border);border-radius:8px;padding:.5rem .65rem;cursor:pointer;transition:all .12s;background:var(--bg);}
+.sub-card:hover{border-color:var(--teal);background:var(--teal-bg);}
+.sub-card.selected{border-color:var(--teal);background:var(--teal-bg);}
+.sub-name{font-size:.82rem;font-weight:600;}
+.sub-status{font-size:.7rem;margin-top:.1rem;}
+.sub-mins{font-size:.7rem;font-weight:600;color:var(--teal);margin-top:.1rem;}
+
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:99px;font-size:.69rem;font-weight:600;white-space:nowrap;}
+.b-red{background:var(--red-bg);color:var(--red);}
+.b-green{background:var(--green-bg);color:var(--green);}
+.b-amber{background:var(--amber-bg);color:var(--amber);}
+.b-blue{background:var(--blue-bg);color:var(--blue);}
+.b-purple{background:var(--purple-bg);color:var(--purple);}
+.b-teal{background:var(--teal-bg);color:var(--teal);}
+.b-gray{background:var(--bg2);color:var(--muted);}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,31,46,.5);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:1.6rem;width:600px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalIn .2s ease;}
+.modal.wide{width:900px;}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+.modal-title{font-family:"DM Serif Display",serif;font-size:1.2rem;color:var(--ink);margin-bottom:1.2rem;}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem;flex-wrap:wrap;}
+
+.fg{margin-bottom:.85rem;}
+.fg label{display:block;font-size:.69rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.25rem;}
+input,select,textarea{width:100%;padding:.52rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-family:"DM Sans",sans-serif;font-size:.86rem;color:var(--ink);background:var(--bg);outline:none;transition:border-color .13s;}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);background:#fff;}
+textarea{resize:vertical;min-height:55px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+
+/* column header */
+.absent-col{min-width:160px;}
+.abs-type-sel{display:block;width:100%;margin-top:.35rem;font-size:.69rem;padding:.18rem .3rem;border-radius:5px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-family:"DM Sans",sans-serif;}
+.abs-type-sel option{background:var(--ink2);color:#fff;}
+.remove-abs-btn{display:block;width:100%;margin-top:.22rem;font-size:.65rem;padding:.14rem 0;background:rgba(255,80,80,.18);color:#ffaaaa;border:none;border-radius:4px;cursor:pointer;font-family:"DM Sans",sans-serif;transition:background .12s;}
+.remove-abs-btn:hover{background:rgba(255,80,80,.4);}
+
+/* teacher list */
+.t-card{background:var(--card);border-radius:11px;box-shadow:var(--shadow);padding:1rem 1.25rem;margin-bottom:.8rem;}
+.t-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;flex-wrap:wrap;gap:.4rem;}
+.t-name{font-family:"DM Serif Display",serif;font-size:1rem;color:var(--ink);}
+.t-meta{font-size:.74rem;color:var(--muted);margin-top:.1rem;}
+.mini-tt{border-collapse:collapse;width:100%;font-size:.73rem;}
+.mini-tt th{background:var(--bg2);color:var(--muted);font-size:.64rem;font-weight:600;text-transform:uppercase;padding:.28rem .5rem;border:1px solid var(--border);}
+.mini-tt td{border:1px solid var(--border);padding:.28rem .5rem;}
+.mini-tt td:first-child{background:var(--bg2);font-weight:600;color:var(--muted);white-space:nowrap;font-size:.68rem;}
+.tt-teaching{font-weight:500;color:var(--ink);}
+.tt-prep{color:var(--muted);font-style:italic;font-size:.68rem;}
+.tt-break{color:#b07030;font-style:italic;font-size:.68rem;}
+.tt-empty{color:#ccc;}
+
+/* data table */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{background:var(--ink);color:rgba(255,255,255,.65);font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:.7rem 1rem;text-align:left;}
+.data-table td{padding:.7rem 1rem;border-bottom:1px solid var(--border);font-size:.84rem;vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:#faf8f4;}
+.table-scroll{overflow-x:auto;}
+
+/* filter bar */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:var(--card);border-radius:10px;padding:.85rem 1.1rem;box-shadow:var(--shadow);margin-bottom:1rem;}
+.filter-group{display:flex;flex-direction:column;gap:.2rem;}
+.filter-group label{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);}
+.filter-group select,.filter-group input[type=date]{width:auto;min-width:140px;font-size:.81rem;padding:.38rem .65rem;}
+.filter-summary{font-size:.82rem;color:var(--muted);width:100%;padding-top:.4rem;}
+.filter-summary strong{color:var(--ink);}
+
+.info-box{background:var(--teal-bg);border-left:3px solid var(--teal);border-radius:0 7px 7px 0;padding:.55rem .85rem;font-size:.81rem;color:var(--teal);margin-bottom:.85rem;}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--muted);}
+.empty-ico{font-size:2rem;margin-bottom:.5rem;}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;}
+.page-title{font-family:"DM Serif Display",serif;font-size:1.4rem;color:var(--ink);}
+.search-input{width:200px;padding:.44rem .75rem;border:1.5px solid var(--border);border-radius:8px;font-family:"DM Sans",sans-serif;font-size:.83rem;background:var(--bg);outline:none;}
+.search-input:focus{border-color:var(--teal);background:#fff;}
+#btn-print{display:none;}
+#btn-clear{display:none;}
+
+@media(max-width:600px){main{padding:.9rem;}.form-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="logo">Þjórsár<span>skóli</span></div>
+  <div class="today-lbl" id="hdate"></div>
+</header>
+<nav class="app-nav">
+  <button class="nav-btn active" onclick="showPage('dagur',this)">Dagsskipulag</button>
+  <button class="nav-btn" onclick="showPage('kennarar',this)">Kennarar</button>
+  <button class="nav-btn" onclick="showPage('saga',this)">Saga</button>
+  <button class="nav-btn" onclick="showPage('timar',this)">Tímaskráning</button>
+</nav>
+<main>
+
+<!-- DAGSSKIPULAG -->
+<div id="pg-dagur" class="page active">
+  <div class="stats-row">
+    <div class="stat-card s-red"><div class="stat-lbl">Fjarverandi</div><div class="stat-val" id="st-fjar">0</div></div>
+    <div class="stat-card s-teal"><div class="stat-lbl">Í boði</div><div class="stat-val" id="st-avail">0</div></div>
+    <div class="stat-card s-green"><div class="stat-lbl">Tryggðir</div><div class="stat-val" id="st-cov">0</div></div>
+    <div class="stat-card s-amber"><div class="stat-lbl">Ótryggðir</div><div class="stat-val" id="st-uncov">0</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="date-row">
+        <input type="date" id="plan-date" onchange="onDateChange()">
+        <span class="day-name" id="day-name-lbl"></span>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openAbsModal()">+ Skrá fjarveru</button>
+      <button class="btn btn-ghost" id="btn-print" onclick="printPlan()">🖨 Prenta</button>
+      <button class="btn btn-ghost" id="btn-clear" onclick="clearDay()">Hreinsa dag</button>
+    </div>
+  </div>
+  <div class="bulk-panel" id="bulk-panel" style="display:none">
+    <span style="font-size:.84rem;font-weight:600;color:var(--teal)">Fjöldaúthlutun:</span>
+    <span style="font-size:.81rem;color:var(--teal)">Veldu kennara til að úthluta á alla óúthlutaða tíma:</span>
+    <div class="bulk-chips-row" id="bulk-chips"></div>
+    <button class="btn btn-ghost btn-sm" onclick="hideBulk()">✕</button>
+  </div>
+  <div class="card">
+    <div class="plan-scroll">
+      <div id="plan-container">
+        <div class="empty-state"><div class="empty-ico">📋</div>Enginn kennari skráður fjarverandi.<br>Smelltu á „Skrá fjarveru" til að byrja.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KENNARAR -->
+<div id="pg-kennarar" class="page">
+  <div class="sh">
+    <div class="page-title">Kennarar &amp; Stundatöflur</div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input class="search-input" placeholder="Leita…" oninput="filterTeachers(this.value)">
+      <button class="btn btn-primary" onclick="openTeacherModal()">+ Bæta við</button>
+    </div>
+  </div>
+  <div id="teacher-list"></div>
+</div>
+
+<!-- SAGA -->
+<div id="pg-saga" class="page">
+  <div class="sh"><div class="page-title">Fjarvistasaga</div></div>
+  <div class="card"><div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Dagsetning</th><th>Kennari</th><th>Ástæða</th><th>Tímar</th><th>Trygging</th><th></th></tr></thead>
+      <tbody id="saga-tbody"></tbody>
+    </table>
+  </div></div>
+</div>
+
+<!-- TÍMASKRÁNING -->
+<div id="pg-timar" class="page">
+  <div class="sh">
+    <div class="page-title">Tímaskráning</div>
+    <button class="btn btn-primary" onclick="exportCSV()">⬇ Sækja CSV</button>
+  </div>
+  <div class="filter-bar">
+    <div class="filter-group"><label>Staðgengill</label><select id="filt-sub" onchange="renderTimar()"><option value="">Allir</option></select></div>
+    <div class="filter-group"><label>Fjarverandi</label><select id="filt-abs" onchange="renderTimar()"><option value="">Allir</option></select></div>
+    <div class="filter-group"><label>Tegund fjarveru</label>
+      <select id="filt-type" onchange="renderTimar()">
+        <option value="">Allar</option>
+        <option>Veikindi</option><option>Veikt barn</option><option>Námsleyfi</option><option>Fundur</option><option>Læknisheimsókn</option>
+      </select>
+    </div>
+    <div class="filter-group"><label>Tímabil</label><select id="filt-slot" onchange="renderTimar()"><option value="">Öll</option></select></div>
+    <div class="filter-group"><label>Dagsetning frá</label><input type="date" id="filt-from" onchange="renderTimar()"></div>
+    <div class="filter-group"><label>Dagsetning til</label><input type="date" id="filt-to" onchange="renderTimar()"></div>
+    <button class="btn btn-ghost btn-sm" style="align-self:flex-end" onclick="clearTimarFilters()">Hreinsa síur</button>
+    <div class="filter-summary" id="timar-summary"></div>
+  </div>
+  <div class="card"><div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Dagsetning</th><th>Staðgengill</th><th>Fjarverandi</th><th>Tímabil</th><th>Tegund fjarveru</th><th>Gerð</th><th>Mín.</th></tr></thead>
+      <tbody id="timar-tbody"></tbody>
+    </table>
+  </div></div>
+</div>
+</main>
+
+<!-- MODAL: SKRÁ FJARVERU -->
+<div class="overlay" id="ov-absence">
+<div class="modal wide">
+  <div class="modal-title">Skrá fjarveru kennara</div>
+  <div class="fg">
+    <label>Veldu fjarverandi kennara</label>
+    <div class="teacher-pick-grid" id="abs-teacher-grid"></div>
+  </div>
+  <div class="fg">
+    <label>Athugasemdir (valkvæmt)</label>
+    <textarea id="abs-notes" rows="2" placeholder="Frekari upplýsingar…"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('ov-absence')">Hætta við</button>
+    <button class="btn btn-primary" onclick="saveAbsences()">Vista fjarveru</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: VELJA STAÐGENGIL -->
+<div class="overlay" id="ov-picker">
+<div class="modal wide">
+  <div class="modal-title" id="pick-title">Velja staðgengil</div>
+  <div class="info-box" id="pick-info"></div>
+  <div id="pick-free-lbl" class="picker-section free-lbl">Lausir kennarar</div>
+  <div class="sub-pick-grid" id="pick-free-grid"></div>
+  <div id="pick-busy-lbl" class="picker-section busy-lbl">Kennarar með kennslustund (samkennsla)</div>
+  <div class="sub-pick-grid" id="pick-busy-grid"></div>
+  <div style="margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--border)">
+    <button class="btn btn-amber btn-sm" id="pick-unresolved-btn" onclick="toggleUnresolved()">⚠ Merkja sem Óleyst</button>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('ov-picker')">Hætta við</button>
+    <button class="btn btn-primary" onclick="confirmPick()">Staðfesta</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: KENNARI -->
+<div class="overlay" id="ov-teacher">
+<div class="modal wide">
+  <div class="modal-title" id="t-modal-title">Bæta við kennara</div>
+  <div class="form-row">
+    <div class="fg"><label>Nafn</label><input id="t-name" placeholder="Jón Sigurðsson"></div>
+    <div class="fg"><label>Netfang</label><input id="t-email" placeholder="jon@skoli.is"></div>
+  </div>
+  <div class="form-row">
+    <div class="fg"><label>Sími</label><input id="t-phone" placeholder="+354 555 0000"></div>
+    <div class="fg"><label>Tegund</label>
+      <select id="t-stype">
+        <option value="kennari">Kennari (60/30 mín)</option>
+        <option value="aðstoð">Aðstoðarmaður (40 mín)</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg"><label>Helstu námsgreinar</label><input id="t-subj" placeholder="t.d. Stærðfræði, Íslenska"></div>
+  <div class="fg" style="margin-top:.5rem">
+    <label>Stundatafla</label>
+    <div id="tt-edit-grid"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('ov-teacher')">Hætta við</button>
+    <button class="btn btn-primary" id="t-save-btn" onclick="saveTeacher()">Vista</button>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+
+const SLOTS=[
+  {key:'s1', label:'1. tími',      start:'08:25',end:'09:05',type:'class'},
+  {key:'s2', label:'2. tími',      start:'09:05',end:'09:45',type:'class'},
+  {key:'br1',label:'Frímínútur',   start:'09:45',end:'10:05',type:'break'},
+  {key:'s3', label:'3. tími',      start:'10:05',end:'10:45',type:'class'},
+  {key:'s4', label:'4. tími',      start:'10:45',end:'11:25',type:'class'},
+  {key:'s5', label:'5. tími',      start:'11:25',end:'12:05',type:'class'},
+  {key:'br2',label:'Hádegismatur', start:'12:05',end:'12:45',type:'break'},
+  {key:'s6', label:'6. tími',      start:'12:45',end:'13:25',type:'class'},
+  {key:'s7', label:'7. tími',      start:'13:25',end:'14:05',type:'class'},
+  {key:'s8', label:'8. tími',      start:'14:05',end:'14:45',type:'class'},
+];
+const DAYS=['Mánudagur','Þriðjudagur','Miðvikudagur','Fimmtudagur','Föstudagur'];
+const ABS_TYPES=['Veikindi','Veikt barn','Námsleyfi','Fundur','Læknisheimsókn'];
+const TYPE_BADGE={'Veikindi':'b-red','Veikt barn':'b-amber','Námsleyfi':'b-purple','Fundur':'b-blue','Læknisheimsókn':'b-teal'};
+const GERÐ_BADGE={'Gæsla':'b-amber','Samkennsla':'b-blue','Aðstoðarmaður':'b-purple','Varatími':'b-teal'};
+
+const DEFAULT_TEACHERS = [
+{id:1,name:'Andrea Sif Snæbjörnsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Stærðfræði, Náttúrufræði',
+ tt:{s1:['4./3. b. Íslenska','4./3. b. nátt','','','4./3. b. nátt'],
+     s2:['4./3. b. Stærðfræði','3./4. b. Íslenska','3./4. b. nátt','2. b. Tölvur','4./3. b. nátt'],
+     br1:['','','','',''],
+     s3:['4. b. Íslenska','','4./3. b. nátt','4./3. b. nátt','4./3. b. Stærðfræði'],
+     s4:['','4. b. Íslenska','3./4. b. Íslenska','4./3. b. Stærðfræði','4./3. b. Íslenska'],
+     s5:['','4./3. b. Stærðfræði','3./4. b. Stærðfræði','3./4. b. Íslenska','4. b. Tölvur'],
+     br2:['','','','','Gæsla hádegi'],
+     s6:['4. b. Enska','3. b. Íslenska','','3. b. Tölvur',''],
+     s7:['','5. b. Tölvur','5./7./6. b. Náttúrufræði','',''],
+     s8:['Fundur','','7./5./6. b. Náttúrufræði','',''],}},
+
+{id:3,name:'Ásta Björg Nathanaelsdóttir',email:'',phone:'',rate:0,stype:'aðstoð',subj:'Stuðningur',
+ tt:{s1:['Stuðningur','Stuðningur','Stuðningur','Stuðningur','Stuðningur'],
+     s2:['Stuðningur','Stuðningur','Stuðningur','Stuðningur','Stuðningur'],
+     br1:['Gæsla frímínútur','Gæsla frímínútur','','Gæsla frímínútur',''],
+     s3:['Stuðningur','Stuðningur','Stuðningur','Stuðningur','Stuðningur'],
+     s4:['Stuðningur','Stuðningur','Stuðningur','Stuðningur','Stuðningur'],
+     s5:['Stuðningur','Stuðningur','Stuðningur','Stuðningur','Stuðningur'],
+     br2:['Gæsla frímínútur','','Gæsla hádegi','',''],
+     s6:['Stuðningur','Stuðningur','Stuðningur','Stuðningur',''],
+     s7:['Skólavistun','Skólavistun','Stuðningur','Skólavistun',''],
+     s8:['','','','',''],}},
+
+{id:4,name:'Elin Margareta B Moqvist',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Stærðfræði, Danska, Enska',
+ tt:{s1:['','5. b. Íslenska','5. b. Samfélagsfræði','','6. b. Danska'],
+     s2:['','6. b. Íslenska','5. b. Íslenska','8. b. Stærðfræði','8. b. Stærðfræði'],
+     br1:['Gæsla frímínútur','','','Gæsla frímínútur',''],
+     s3:['6. b. Stærðfræði','8. b. Danska','6. b. Enska','8./9. b. Íþróttir',''],
+     s4:['','5. b. Samfélagsfræði','9./8. b. Íslenska','8./9. b. Íþróttir',''],
+     s5:['9. b. Danska','','6. b. Samfélagsfræði','',''],
+     br2:['Gæsla frímínútur','Gæsla frímínútur','','','Gæsla frímínútur'],
+     s6:['5. b. Stærðfræði','5. b. Samfélagsfræði','5. b. Enska','',''],
+     s7:['6. b. Enska','','Skólavistun','Skólavistun',''],
+     s8:['Skólavistun','Skólavistun','Skólavistun','Skólavistun',''],}},
+
+{id:5,name:'Elín Sigríður Jónsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Heimilisfræði, Myndmennt, Tónmennt',
+ tt:{s1:['','5./6./7. b. Heimilisfræði','9./8. b. Verkgrein','',''],
+     s2:['2./1. b. Heimilisfræði','7./5./6. b. Heimilisfræði','9./8. b. Verkgrein','9./8. b. Verkgrein',''],
+     br1:['','Gæsla frímínútur','Gæsla frímínútur','',''],
+     s3:['1./2. b. Heimilisfræði','','','',''],
+     s4:['4./3. b. Heimilisfræði','7./6. b. Tónmennt','5. b. Tónmennt','5. b. Tónmennt',''],
+     s5:['3./4. b. Heimilisfræði','','','',''],
+     br2:['','','','',''],
+     s6:['3. b. Tónmennt','2. b. Tónmennt','4. b. Tónmennt','4. b. Tónmennt',''],
+     s7:['Skólavistun','1. b. Tónmennt','9./8. b. Heimilisfræði','9./8. b. Heimilisfræði',''],
+     s8:['Fundur','Skólavistun','9./8. b. Heimilisfræði','9./8. b. Heimilisfræði',''],}},
+
+{id:7,name:'Erna Óðinsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Smíðar, Textílmennt, Fjármálalæsi',
+ tt:{s1:['','3./4. b. Listasmiðja','','Val',''],
+     s2:['','2./1. b. Listasmiðja','','',''],
+     br1:['Gæsla frímínútur','','','',''],
+     s3:['9./8./7. b. Fjármálalæsi','7./5./6. b. Listasmiðja','','',''],
+     s4:['9./8./7. b. Fjármálalæsi','2. b. Smíðar','1. b. Smíðar','',''],
+     s5:['8./7./9. b. Fjármálalæsi','2. b. Smíðar','1. b. Smíðar','',''],
+     br2:['Gæsla frímínútur','','Umsjón stofu','',''],
+     s6:['7./5./6. b. Smíðar','4./3. b. Smíðar','','9./8. b. Heimilisfræði',''],
+     s7:['6./5./7. b. Smíðar','3./4. b. Smíðar','9./8. b. Heimilisfræði','9./8. b. Heimilisfræði',''],
+     s8:['Fundur','8./9. b. Tölvur','9./8. b. Heimilisfræði','9./8. b. Heimilisfræði',''],}},
+
+{id:8,name:'Guðbjörg Hrefna Bjarnadóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Sund, Fjármálalæsi, Enska',
+ tt:{s1:['','6. b. Sund','','',''],
+     s2:['7./8./9. b. Fjármálalæsi','5. b. Sund','','',''],
+     br1:['','','','',''],
+     s3:['9./7./8. b. Fjármálalæsi','2./3. b. Enska Sund','','',''],
+     s4:['7./9./8. b. Fjármálalæsi','2./3. b. Enska Sund','','',''],
+     s5:['','1. b. Sund','','',''],
+     br2:['','','','',''],
+     s6:['','4. b. Sund','','',''],
+     s7:['','Sérkennsla','','',''],
+     s8:['Fundur','','','',''],}},
+
+{id:11,name:'Halla Rúnarsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íþróttir',
+ tt:{s1:['','4./3. b. Íþróttir','1. b. Íþróttir','',''],
+     s2:['','4./3. b. Íþróttir','','',''],
+     br1:['','','','',''],
+     s3:['','2. b. Íþróttir','9./8. b. Íþróttir','',''],
+     s4:['','2. b. Íþróttir','8./9. b. Íþróttir','',''],
+     s5:['','','','',''],
+     br2:['','Gæsla hádegi','','',''],
+     s6:['','','','',''],
+     s7:['','5./7./6. b. Íþróttir','','',''],
+     s8:['Fundur','7./5./6. b. Íþróttir','','',''],}},
+
+{id:12,name:'Halla S. Bjarnadóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Náttúrufræði, Samfélagsfræði, Enska',
+ tt:{s1:['8./9. b. Samfélagsfræði','9. b. Náttúrufræði','','','8. b. Lífsleikni'],
+     s2:['','8. b. Náttúrufræði','','','9. b. Lífsleikni'],
+     br1:['Gæsla frímínútur','','','Gæsla frímínútur',''],
+     s3:['','','9./8. b. Samfélagsfræði','9./8. b. Samfélagsfræði',''],
+     s4:['5. b. Náttúrufræði','6./7./5. b. Enska Lífsleikni','9./8. b. Samfélagsfræði','',''],
+     s5:['6./7. b. Náttúrufræði','','','',''],
+     br2:['Gæsla frímínútur','Gæsla frímínútur','Gæsla frímínútur','',''],
+     s6:['','','','',''],
+     s7:['','9./8. b. Náttúrufræði','6./5./7. b. Náttúrufræði','',''],
+     s8:['Fundur','8./9. b. Náttúrufræði','7./6./5. b. Náttúrufræði','',''],}},
+
+{id:14,name:'Helena Steinþórsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Stærðfræði, Heimilisfræði',
+ tt:{s1:['5. b. Íslenska','8. b. Stærðfræði','7./6./5. b. Heimilisfræði','6./7. b. Stærðfræði','9. b. Stærðfræði'],
+     s2:['2./1. b. Heimilisfræði','9. b. Stærðfræði','5./7./6. b. Heimilisfræði','','6./8./7. b. Stærðfræði'],
+     br1:['','','','Gæsla frímínútur',''],
+     s3:['1./2. b. Heimilisfræði','7./6. b. Stærðfræði','','5. b. Stærðfræði','5. b. Stærðfræði'],
+     s4:['4./3. b. Heimilisfræði','','','','5. b. Íslenska'],
+     s5:['4./3. b. Heimilisfræði','','5. b. Stærðfræði','8./9. b. Stærðfræði',''],
+     br2:['','Gæsla frímínútur','','',''],
+     s6:['','5. b. Stærðfræði','','7./6. b. Stærðfræði',''],
+     s7:['8./9. b. Stærðfræði','','8./9. b. Stærðfræði','9. b. Heimilisfræði',''],
+     s8:['Fundur','7./5./6. b. Stærðfræði','','9. b. Heimilisfræði',''],}},
+
+{id:15,name:'Hrönn Brandsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Stærðfræði',
+ tt:{s1:['3./4. b. Íslenska','4./3. b. nátt','','','3./4. b. nátt'],
+     s2:['3./4. b. Stærðfræði','3./4. b. Íslenska','3./4. b. nátt','','4./3. b. nátt'],
+     br1:['Gæsla frímínútur','Gæsla frímínútur','','',''],
+     s3:['4. b. Íslenska','','4./3. b. nátt','3./4. b. nátt','4./3. b. Stærðfræði'],
+     s4:['','4. b. Íslenska','4./3. b. Íslenska','4./3. b. Stærðfræði','4./3. b. Íslenska'],
+     s5:['','4./3. b. Stærðfræði','3./4. b. Stærðfræði','3./4. b. Íslenska','3. b. Íslenska'],
+     br2:['','Gæsla frímínútur','','','Gæsla frímínútur'],
+     s6:['','','','',''],
+     s7:['Skólavistun','Skólavistun','','Skólavistun',''],
+     s8:['Fundur','Skólavistun','Skólavistun','Skólavistun',''],}},
+
+{id:16,name:'Ingibjörg María Guðmundsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Sérkennsla',
+ tt:{s1:['Sérkennsla','Sérkennsla','Sérkennsla','Sérkennsla','Sérkennsla'],
+     s2:['Sérkennsla','Sérkennsla','Sérkennsla','','Sérkennsla'],
+     br1:['','','','','Gæsla frímínútur'],
+     s3:['','','','Sérkennsla','Sérkennsla'],
+     s4:['','Sérkennsla','Sérkennsla','Sérkennsla',''],
+     s5:['','','Sérkennsla','Sérkennsla',''],
+     br2:['','','','',''],
+     s6:['','Sérkennsla','','',''],
+     s7:['','','','',''],
+     s8:['Fundur','','','',''],}},
+
+{id:17,name:'Karen Kristjana Ernstsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Danska, Stærðfræði',
+ tt:{s1:['7./5./6. b. Íslenska','5. b. Íslenska','','','7./6. b. Danska'],
+     s2:['6. b. Íslenska','6./7. b. Íslenska','','5./7./6. b. Íslenska','5. b. Íslenska'],
+     br1:['','Gæsla frímínútur','','','Gæsla frímínútur'],
+     s3:['','5. b. Danska','8./9. b. Danska','',''],
+     s4:['','','','','6./7./5. b. Íslenska'],
+     s5:['5. b. Íslenska','8./9. b. Danska','7./6. b. Íslenska','5. b. Danska','9./8. b. Danska'],
+     br2:['','','','',''],
+     s6:['8./9. b. Danska','7./6. b. Danska','','',''],
+     s7:['8. b. Stærðfræði','','8. b. Stærðfræði','',''],
+     s8:['Fundur','','','',''],}},
+
+{id:18,name:'Kristín Gísladóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Stærðfræði, Náttúrufræði — 1. bekkur',
+ tt:{s1:['1. b. Íslenska','1. b. nátt','1. b. Stærðfræði','1. b. Stærðfræði',''],
+     s2:['','1. b. nátt','','1. b. Bekkjartími','1. b. Íslenska'],
+     br1:['','','Gæsla frímínútur','',''],
+     s3:['','1. b. Íslenska','1. b. Íslenska','1. b. Íslenska','1. b. Stærðfræði'],
+     s4:['1. b. nátt','1. b. Stærðfræði','1. b. Stærðfræði','','1. b. nátt'],
+     s5:['1. b. nátt','','','','1./2. b. Íslenska'],
+     br2:['','','','Gæsla frímínútur',''],
+     s6:['1. b. Tölvur','2. b. Íslenska','1. b. nátt','1. b. nátt',''],
+     s7:['','','','',''],
+     s8:['Fundur','','','',''],}},
+
+{id:19,name:'Lilja Loftsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Smíðar, Textílmennt, Náttúrufræði, Útinám',
+ tt:{s1:['9./8. b. Samfélagsfræði','','3./4. b. Listasmiðja','9./8. b. Verkgrein','8. b. Lífsleikni'],
+     s2:['','','1./2. b. Listasmiðja','9./8. b. Verkgrein','9. b. Lífsleikni'],
+     br1:['Gæsla frímínútur','Gæsla frímínútur','','','Gæsla frímínútur'],
+     s3:['3. b. Útinám','4. b. Útinám','7./6./5. b. Listasmiðja','8./9. b. Samfélagsfræði',''],
+     s4:['','5./6./7. b. Enska Lífsleikni','2. b. Smíðar','1. b. Smíðar',''],
+     s5:['2. b. Útinám','7./6./5. b. Útinám','2. b. Smíðar','1. b. Smíðar',''],
+     br2:['','','','Umsjón stofu',''],
+     s6:['5./7./6. b. Smíðar','1. b. Útinám','4./3. b. Smíðar','',''],
+     s7:['6./7./5. b. Smíðar','9./8. b. Náttúrufræði','4./3. b. Smíðar','',''],
+     s8:['Fundur','9./8. b. Náttúrufræði','','Skólavistun',''],}},
+
+{id:20,name:'Oddrún Ýr Sigurðardóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Íslenska, Enska, Sérkennsla',
+ tt:{s1:['Sérkennsla','Sérkennsla','8./9. b. Bekkjartími','',''],
+     s2:['Sérkennsla','Sérkennsla','8./9. b. Íslenska','',''],
+     br1:['','','Gæsla frímínútur','',''],
+     s3:['Sérkennsla','9./8. b. Íslenska','Sérkennsla','Sérkennsla',''],
+     s4:['','9./8. b. Íslenska','','9./8. b. Íslenska',''],
+     s5:['8./9. b. Íslenska','','8./9. b. Íslenska','Sérkennsla',''],
+     br2:['Gæsla hádegi','','','Gæsla frímínútur',''],
+     s6:['','9./8. b. Enska','9./8. b. Enska','8./9. b. Enska',''],
+     s7:['','','','',''],
+     s8:['Fundur','','','',''],}},
+,
+
+
+
+{id:22,name:'Sigríður Garðarsdóttir',email:'',phone:'',rate:0,stype:'kennari',subj:'Sund, Íþróttir, Listasmiðja',
+ tt:{s1:['','6. b. Sund','Listasmiðja','3./4. b. Íþróttir',''],
+     s2:['Sund','5. b. Sund','Listasmiðja','4./3. b. Íþróttir',''],
+     br1:['','','Gæsla frímínútur','',''],
+     s3:['Sund','3./2. b. Enska Sund','Listasmiðja','2. b. Íþróttir',''],
+     s4:['Sund','2./3. b. Enska Sund','','2. b. Íþróttir',''],
+     s5:['','1. b. Sund','','',''],
+     br2:['','','Gæsla frímínútur','Gæsla frímínútur',''],
+     s6:['','4. b. Sund','','',''],
+     s7:['','','','6./5./7. b. Íþróttir',''],
+     s8:['','Skólavistun','Skólavistun','7./6./5. b. Íþróttir',''],}},
+
+{id:23,name:'Sophie Susanna Dobernigg',email:'',phone:'',rate:0,stype:'kennari',subj:'Samfélagsfræði, Enska, Lífsleikni',
+ tt:{s1:['umsjón','7. b. Samfélagsfræði','Sérkennsla','5. b. Samfélagsfræði','5. b. Samfélagsfræði'],
+     s2:['5. b. Samfélagsfræði','Sérkennsla','Sérkennsla','Sérkennsla',''],
+     br1:['','','','',''],
+     s3:['5./6. b. Enska','Sérkennsla','Sérkennsla','6./7. b. Enska','7./6. b. Tölvur'],
+     s4:['6. b. Samfélagsfræði','6./7./5. b. Enska Lífsleikni','5. b. Samfélagsfræði','7./6. b. Samfélagsfræði','Sérkennsla'],
+     s5:['Sérkennsla','Sérkennsla','','6./7. b. Samfélagsfræði','5./6./7. b. Bekkjartími'],
+     br2:['','Gæsla hádegi','','',''],
+     s6:['','','6./7./5. b. Samfélagsfræði','5. b. Enska',''],
+     s7:['','6./7. b. Enska','Sérkennsla','',''],
+     s8:['Fundur','','','',''],}},
+
+{id:21,name:'Sigríður Björk Gylfadóttir',email:'',phone:'',stype:'kennari',subj:'Íslenska, Stærðfræði — 2. bekkur',
+ tt:{s1:['2. b. Íslenska','2. b. Íslenska','2. b. Stærðfræði','2. b. Íslenska','2. b. nátt'],
+     s2:['Bekkjartími','2. b. Stærðfræði','','','2. b. nátt'],
+     br1:['','','','Gæsla frímínútur',''],
+     s3:['','3. b. Enska Sund','2. b. Íslenska','','2. b. Íslenska'],
+     s4:['2. b. Stærðfræði','3. b. Enska Sund','','','2. b. Stærðfræði'],
+     s5:['','2. b. nátt','1. b. Enska','2. b. Stærðfræði','2./1. b. Íslenska'],
+     br2:['','','','',''],
+     s6:['2. b. nátt','2. b. Íslenska','','2. b. nátt',''],
+     s7:['','','2. b. nátt','',''],
+     s8:['Fundur','','','',''],}}
+];
+
+let teachers=JSON.parse(localStorage.getItem('pjs3_teachers')||'null')||DEFAULT_TEACHERS;
+let dayPlans=JSON.parse(localStorage.getItem('pjs3_plans')||'{}');
+let nextId=Math.max(...teachers.map(t=>t.id),30)+1;
+
+function persist(){
+  localStorage.setItem('pjs3_teachers',JSON.stringify(teachers));
+  localStorage.setItem('pjs3_plans',JSON.stringify(dayPlans));
+}
+
+function getDayIdx(d){
+  if(!d)return -1;
+  const dow=new Date(d+'T12:00:00').getDay();
+  if(dow===0||dow===6)return -1;
+  return dow-1;
+}
+function isPrep(s){
+  if(!s||s.trim()==='')return true;
+  const lc=s.toLowerCase();
+  return lc.includes('undirbúningur')||lc.includes('fundur')||lc.includes('önnur fagleg')||lc.includes('frístund')||lc.includes('skólavistun')||lc==='umsjón'||lc==='bekkjartími';
+}
+function isGaesla(s){return s?s.toLowerCase().includes('gæsla'):false;}
+function hasAnySlot(t){return SLOTS.some(sl=>t.tt[sl.key]&&t.tt[sl.key].some(v=>v&&v.trim()!==''));}
+function calcMins(sub,d,slotKey){
+  const sl=SLOTS.find(s=>s.key===slotKey);
+  if(!sl)return 0;
+  if(sl.type==='break'){
+    const[sh,sm]=sl.start.split(':').map(Number);
+    const[eh,em]=sl.end.split(':').map(Number);
+    return(eh*60+em)-(sh*60+sm);
+  }
+  if(sub.stype==='aðstoð')return 40;
+  const di=getDayIdx(d);
+  const ss=sub.tt[slotKey]?sub.tt[slotKey][di]||'':'';
+  return(ss&&!isPrep(ss)&&!isGaesla(ss))?30:60;
+}
+function fmtDate(d){if(!d)return'—';const[y,m,day]=d.split('-');return day+'.'+m+'.'+y;}
+function shortName(n){const p=n.split(' ');return p[0]+(p.length>2?' '+p[p.length-1]:p[1]?' '+p[1]:'');}
+function getPlan(d){return dayPlans[d]||{};}
+
+// Init
+document.getElementById('hdate').textContent=new Date().toLocaleDateString('is-IS',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('plan-date').value=new Date().toISOString().split('T')[0];
+onDateChange();renderTeachers();
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='kennarar')renderTeachers();
+  if(id==='saga')renderSaga();
+  if(id==='timar')renderTimar();
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function onDateChange(){
+  const d=document.getElementById('plan-date').value;
+  const di=getDayIdx(d);
+  document.getElementById('day-name-lbl').textContent=di>=0?DAYS[di]:'Helgidagur';
+  const has=dayPlans[d]&&Object.keys(dayPlans[d]).length>0;
+  document.getElementById('btn-clear').style.display=has?'':'none';
+  renderPlanGrid();updateStats();
+}
+
+function clearDay(){
+  const d=document.getElementById('plan-date').value;
+  if(!confirm('Eyða öllum fjarvistum og úthlutunum fyrir þennan dag?'))return;
+  delete dayPlans[d];persist();onDateChange();
+}
+
+// Absence modal
+function openAbsModal(){
+  const d=document.getElementById('plan-date').value;
+  const plan=getPlan(d);
+  const grid=document.getElementById('abs-teacher-grid');
+  grid.innerHTML=teachers.filter(hasAnySlot).map(t=>{
+    const sel=plan[t.id]!==undefined;
+    return'<button class="teacher-chip'+(sel?' selected':'')+'" data-id="'+t.id+'" onclick="toggleAbsChip(this)">'+t.name+'</button>';
+  }).join('');
+  document.getElementById('abs-notes').value='';
+  openModal('ov-absence');
+}
+function toggleAbsChip(el){el.classList.toggle('selected');}
+function saveAbsences(){
+  const d=document.getElementById('plan-date').value;
+  const di=getDayIdx(d);
+  if(di<0){alert('Veldu virkan vikudag.');return;}
+  const sel=[...document.querySelectorAll('#abs-teacher-grid .teacher-chip.selected')];
+  if(!sel.length){alert('Veldu að minnsta kosti einn kennara.');return;}
+  const notes=document.getElementById('abs-notes').value.trim();
+  if(!dayPlans[d])dayPlans[d]={};
+  sel.forEach(chip=>{
+    const tid=parseInt(chip.dataset.id);
+    if(dayPlans[d][tid])return;
+    const t=teachers.find(x=>x.id===tid);
+    const assignments={};
+    SLOTS.forEach(sl=>{
+      const subj=t.tt[sl.key]?t.tt[sl.key][di]||'':'';
+      const needs=subj!==''&&!isPrep(subj);
+      assignments[sl.key]={subject:subj,needsCover:needs,subId:null,unresolved:false};
+    });
+    dayPlans[d][tid]={type:'Veikindi',notes,assignments};
+  });
+  persist();closeModal('ov-absence');onDateChange();
+}
+
+// Plan grid
+function renderPlanGrid(){
+  const d=document.getElementById('plan-date').value;
+  const plan=getPlan(d);
+  const absentIds=Object.keys(plan).map(Number);
+  const container=document.getElementById('plan-container');
+  if(!absentIds.length){
+    container.innerHTML='<div class="empty-state"><div class="empty-ico">📋</div>Enginn kennari skráður fjarverandi.<br>Smelltu á „Skrá fjarveru" til að byrja.</div>';
+    document.getElementById('btn-print').style.display='none';
+    document.getElementById('bulk-panel').style.display='none';
+    return;
+  }
+  document.getElementById('btn-print').style.display='';
+  const absentTs=absentIds.map(id=>teachers.find(t=>t.id===id)).filter(Boolean);
+
+  // Count uncovered
+  let uncov=0;
+  absentIds.forEach(tid=>{Object.values(plan[tid].assignments).forEach(a=>{if((a.needsCover||isGaesla(a.subject))&&!a.subId&&!a.unresolved)uncov++;});});
+  renderBulkPanel(d,uncov>0);
+
+  let html='<table class="plan-table"><thead><tr>';
+  html+='<th class="time-col">Tímabil</th>';
+  absentTs.forEach(t=>{
+    const parts=t.name.split(' ');
+    const typeOpts=ABS_TYPES.map(tp=>'<option value="'+tp+'"'+(plan[t.id].type===tp?' selected':'')+'>'+tp+'</option>').join('');
+    html+='<th class="absent-col">';
+    html+='<span style="font-size:.82rem;font-weight:600">'+parts[0]+'</span>';
+    html+='<span style="display:block;font-size:.64rem;font-weight:400;opacity:.65">'+parts.slice(1).join(' ')+'</span>';
+    html+='<select class="abs-type-sel" onchange="changeAbsType(' + JSON.stringify(d) + ',' + t.id + ',this.value)">'+typeOpts+'</select>';
+    html+='<button class="remove-abs-btn" onclick="removeAbsence(' + JSON.stringify(d) + ',' + t.id + ')">✕ Fjarlægja</button>';
+    html+='</th>';
+  });
+  html+='</tr></thead><tbody>';
+
+  SLOTS.forEach(sl=>{
+    const isBreak=sl.type==='break';
+    html+='<tr'+(isBreak?' class="break-row"':'')+('>');
+    html+='<td class="time-cell'+(isBreak?' break-cell':'')+'">'+sl.label+'<br><span style="font-size:.68rem;font-weight:400">'+sl.start+'–'+sl.end+'</span></td>';
+
+    absentTs.forEach(t=>{
+      const asgn=plan[t.id].assignments[sl.key];
+      const subject=asgn?asgn.subject:'';
+      const needsCover=asgn?asgn.needsCover:false;
+      const subId=asgn?asgn.subId:null;
+      const unresolved=asgn?asgn.unresolved:false;
+      const sub=subId?teachers.find(x=>x.id===subId):null;
+      const oc='onclick="openPicker(' + JSON.stringify(d) + ',' + t.id + ',' + JSON.stringify(sl.key) + ')"';
+
+      html+='<td>';
+      if(!subject||isPrep(subject)){
+        html+='<div class="assign-box free"><span class="assign-free-label">'+(subject||'—')+'</span></div>';
+      }else if(unresolved){
+        html+='<div class="assign-box unresolved" '+oc+'><div class="assign-subject">'+subject+'</div><div class="assign-unresolved">⚠ Óleyst — breyta</div></div>';
+      }else if((needsCover||isGaesla(subject))&&!sub){
+        html+='<div class="assign-box needed" '+oc+'><div class="assign-subject">'+subject+'</div><div class="assign-hint">'+(isGaesla(subject)?'Úthluta gæslu →':'Smelltu til að úthluta →')+'</div></div>';
+      }else if(sub){
+        const mins=calcMins(sub,d,sl.key);
+        html+='<div class="assign-box covered" '+oc+'><div class="assign-subject">'+subject+'</div><div class="assign-sub-name">✓ '+shortName(sub.name)+'</div><div class="assign-mins">'+mins+' mín.</div></div>';
+      }else{
+        html+='<div class="assign-box free"><span class="assign-free-label">'+subject+'</span></div>';
+      }
+      html+='</td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  container.innerHTML=html;
+  updateStats();
+}
+
+function changeAbsType(d,tid,t){if(dayPlans[d]&&dayPlans[d][tid])dayPlans[d][tid].type=t;persist();}
+function removeAbsence(d,tid){
+  if(!confirm('Fjarlægja þessa fjarveru?'))return;
+  if(dayPlans[d])delete dayPlans[d][tid];
+  if(dayPlans[d]&&!Object.keys(dayPlans[d]).length)delete dayPlans[d];
+  persist();onDateChange();
+}
+
+// Bulk assign
+let _bulkSub=null;
+function renderBulkPanel(d,hasUncov){
+  const panel=document.getElementById('bulk-panel');
+  if(!hasUncov){panel.style.display='none';return;}
+  panel.style.display='flex';
+  const plan=getPlan(d);
+  const absentIds=Object.keys(plan).map(Number);
+  const avail=teachers.filter(t=>!absentIds.includes(t.id)&&hasAnySlot(t));
+  document.getElementById('bulk-chips').innerHTML=avail.map(t=>{
+    const sel=_bulkSub===t.id;
+    return'<button class="bulk-chip'+(sel?' sel':'')+'" onclick="selectBulkSub('+ t.id +',this)">'+ shortName(t.name) +'</button>';
+  }).join('');
+}
+function selectBulkSub(tid,el){
+  const d=document.getElementById('plan-date').value;
+  _bulkSub=(_bulkSub===tid)?null:tid;
+  document.querySelectorAll('.bulk-chip').forEach(c=>c.classList.remove('sel'));
+  if(_bulkSub===null)return;
+  el.classList.add('sel');
+  const plan=getPlan(d);
+  let assigned=0;
+  Object.keys(plan).map(Number).forEach(tid=>{
+    SLOTS.forEach(sl=>{
+      const a=plan[tid].assignments[sl.key];
+      if(a&&(a.needsCover||isGaesla(a.subject))&&!a.subId&&!a.unresolved){a.subId=_bulkSub;assigned++;}
+    });
+  });
+  if(assigned>0){persist();_bulkSub=null;renderPlanGrid();}
+}
+function hideBulk(){_bulkSub=null;document.getElementById('bulk-panel').style.display='none';}
+
+// Picker modal
+let _pickCtx=null;
+let _pickUnresolved=false;
+function openPicker(d,tid,slotKey){
+  _pickCtx={d,tid,slotKey};_pickUnresolved=false;
+  const plan=dayPlans[d];
+  const absT=teachers.find(t=>t.id===tid);
+  const sl=SLOTS.find(s=>s.key===slotKey);
+  const asgn=plan[tid].assignments[slotKey];
+  document.getElementById('pick-title').textContent=sl.label+' — '+(asgn.subject||sl.label);
+  document.getElementById('pick-info').textContent='Fjarverandi: '+absT.name+' · '+sl.start+'–'+sl.end;
+  const di=getDayIdx(d);
+  const absentToday=Object.keys(plan).map(Number);
+  const avail=teachers.filter(t=>t.id!==tid&&!absentToday.includes(t.id)&&hasAnySlot(t));
+  const free=[],busy=[];
+  avail.forEach(t=>{
+    const ss=t.tt[slotKey]?t.tt[slotKey][di]||'':'';
+    const teaching=ss&&!isPrep(ss)&&!isGaesla(ss);
+    const mins=calcMins(t,d,slotKey);
+    const sel=t.id===asgn.subId;
+    const card='<div class="sub-card'+(sel?' selected':'')+'" data-id="'+t.id+'" onclick="selectSub(this)">'+
+      '<div class="sub-name">'+shortName(t.name)+'</div>'+
+      '<div class="sub-status">'+(teaching?'<span style="color:var(--amber)">Kennir: '+ss.substring(0,24)+'</span>':'<span style="color:var(--green)">Frír</span>')+'</div>'+
+      '<div class="sub-mins">'+mins+' mín'+(sl.type==='break'?' (gæsla)':teaching?' (samkennsla)':'')+'</div></div>';
+    if(teaching)busy.push(card);else free.push(card);
+  });
+  document.getElementById('pick-free-grid').innerHTML=free.join('')||'<p style="color:var(--muted);font-size:.82rem">Enginn lausur kennari.</p>';
+  document.getElementById('pick-busy-grid').innerHTML=busy.join('');
+  document.getElementById('pick-free-lbl').style.display=free.length?'':'none';
+  document.getElementById('pick-busy-lbl').style.display=busy.length?'':'none';
+  const btn=document.getElementById('pick-unresolved-btn');
+  if(asgn.unresolved){_pickUnresolved=true;btn.style.background='var(--amber)';btn.style.color='#fff';}
+  else{btn.style.background='';btn.style.color='';}
+  openModal('ov-picker');
+}
+function selectSub(el){
+  document.querySelectorAll('#pick-free-grid .sub-card,#pick-busy-grid .sub-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  _pickUnresolved=false;
+  const btn=document.getElementById('pick-unresolved-btn');btn.style.background='';btn.style.color='';
+}
+function toggleUnresolved(){
+  document.querySelectorAll('#pick-free-grid .sub-card,#pick-busy-grid .sub-card').forEach(c=>c.classList.remove('selected'));
+  _pickUnresolved=!_pickUnresolved;
+  const btn=document.getElementById('pick-unresolved-btn');
+  btn.style.background=_pickUnresolved?'var(--amber)':'';btn.style.color=_pickUnresolved?'#fff':'';
+}
+function confirmPick(){
+  if(!_pickCtx)return;
+  const{d,tid,slotKey}=_pickCtx;
+  const asgn=dayPlans[d][tid].assignments[slotKey];
+  if(_pickUnresolved){asgn.subId=null;asgn.unresolved=true;}
+  else{
+    const sel=document.querySelector('#pick-free-grid .sub-card.selected,#pick-busy-grid .sub-card.selected');
+    if(!sel){closeModal('ov-picker');return;}
+    asgn.subId=parseInt(sel.dataset.id);asgn.unresolved=false;
+  }
+  persist();closeModal('ov-picker');renderPlanGrid();
+}
+
+// Stats
+function updateStats(){
+  const d=document.getElementById('plan-date').value;
+  const plan=getPlan(d);
+  const absentIds=Object.keys(plan).map(Number);
+  document.getElementById('st-fjar').textContent=absentIds.length;
+  document.getElementById('st-avail').textContent=teachers.filter(t=>!absentIds.includes(t.id)).length;
+  let cov=0,uncov=0;
+  absentIds.forEach(tid=>{Object.values(plan[tid].assignments).forEach(a=>{
+    if(a.needsCover||isGaesla(a.subject)){if(a.subId||a.unresolved)cov++;else uncov++;}
+  });});
+  document.getElementById('st-cov').textContent=cov;
+  document.getElementById('st-uncov').textContent=uncov;
+}
+
+// Print
+function printPlan(){
+  const d=document.getElementById('plan-date').value;
+  const plan=getPlan(d);
+  const absentIds=Object.keys(plan).map(Number);
+  if(!absentIds.length){alert('Engar fjarvistir skráðar.');return;}
+  const absentTs=absentIds.map(id=>teachers.find(t=>t.id===id)).filter(Boolean);
+  const dateLabel=new Date(d+'T12:00:00').toLocaleDateString('is-IS',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let thead='<tr><th style="background:#1a1f2e;color:rgba(255,255,255,.7);padding:7px 10px;font-size:11px;text-align:left;border:1px solid #2d3545;min-width:110px">Tímabil</th>';
+  absentTs.forEach(t=>{thead+='<th style="background:#1a1f2e;color:rgba(255,255,255,.85);padding:7px 10px;font-size:11px;border:1px solid #2d3545;min-width:155px">'+t.name+'<br><span style="font-weight:400;font-size:10px;opacity:.65">'+plan[t.id].type+'</span></th>';});
+  thead+='</tr>';
+  let tbody='';
+  SLOTS.forEach(sl=>{
+    const isBreak=sl.type==='break';
+    let row='<tr style="'+(isBreak?'background:#faf7f1':'')+'">';
+    row+='<td style="background:'+(isBreak?'#f0ece3':'#f2ede6')+';padding:6px 9px;font-size:11px;font-weight:600;color:#666;border:1px solid #ccc;white-space:nowrap">'+sl.label+'<br><span style="font-weight:400;font-size:10px">'+sl.start+'–'+sl.end+'</span></td>';
+    absentTs.forEach(t=>{
+      const asgn=plan[t.id].assignments[sl.key];
+      const subject=asgn?asgn.subject:'';
+      const sub=asgn&&asgn.subId?teachers.find(x=>x.id===asgn.subId):null;
+      const unresolved=asgn?asgn.unresolved:false;
+      if(!subject||isPrep(subject)){row+='<td style="background:#fafaf8;padding:6px 9px;font-size:11px;color:#aaa;border:1px solid #ddd;font-style:italic">'+(subject||'—')+'</td>';}
+      else if(unresolved){row+='<td style="background:#fef3e0;padding:6px 9px;border:1px solid #d4a040"><div style="font-size:11px;font-weight:600">'+subject+'</div><div style="font-size:10px;color:#b07020">⚠ Óleyst</div></td>';}
+      else if(sub){const mins=calcMins(sub,d,sl.key);row+='<td style="background:#edf9f2;padding:6px 9px;border:1px solid #8ed9b0"><div style="font-size:11px;font-weight:600">'+subject+'</div><div style="font-size:10px;color:#1a7a50">✓ '+shortName(sub.name)+' · '+mins+' mín</div></td>';}
+      else{row+='<td style="background:#fceaea;padding:6px 9px;border:1px dashed #d98080"><div style="font-size:11px;font-weight:600">'+subject+'</div><div style="font-size:10px;color:#c93636">Ekki úthlutað</div></td>';}
+    });
+    row+='</tr>';tbody+=row;
+  });
+  const pw=window.open('','_blank','width=1100,height=800');
+  pw.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Staðgengjaskipulag</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}h1{font-size:16px;margin:0 0 3px}.sub{font-size:12px;color:#666;margin-bottom:14px}table{border-collapse:collapse;width:100%}@media print{.np{display:none}}</style></head><body>'+
+    '<h1>Þjórsárskóli — Staðgengjaskipulag</h1>'+
+    '<div class="sub">'+dateLabel+'</div>'+
+    '<button class="np" onclick="window.print()" style="margin-bottom:12px;padding:6px 16px;background:#0b7a6e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">🖨 Prenta</button>'+
+    '<table><thead>'+thead+'</thead><tbody>'+tbody+'</tbody></table>'+
+    '<div style="margin-top:14px;font-size:10px;color:#999">Prentað: '+new Date().toLocaleString('is-IS')+'</div>'+
+    '</body></html>');
+  pw.document.close();
+}
+
+// Teacher modal & list
+let _editTId=null;
+function openTeacherModal(id){
+  _editTId=id||null;
+  const t=id?teachers.find(x=>x.id===id):null;
+  document.getElementById('t-modal-title').textContent=t?'Breyta kennara':'Bæta við kennara';
+  document.getElementById('t-save-btn').textContent=t?'Uppfæra':'Vista';
+  document.getElementById('t-name').value=t?t.name:'';
+  document.getElementById('t-email').value=t?t.email:'';
+  document.getElementById('t-phone').value=t?t.phone:'';
+  document.getElementById('t-stype').value=t?t.stype:'kennari';
+  document.getElementById('t-subj').value=t?t.subj:'';
+  buildTTGrid(t?t.tt:null);
+  openModal('ov-teacher');
+}
+function buildTTGrid(tt){
+  const g=document.getElementById('tt-edit-grid');
+  let h='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:480px;font-size:.76rem"><thead><tr>'+
+    '<th style="background:var(--ink);color:rgba(255,255,255,.6);padding:.35rem .55rem;border:1px solid #333;font-size:.67rem;text-transform:uppercase">Tímabil</th>'+
+    DAYS.map(d=>'<th style="background:var(--ink);color:rgba(255,255,255,.6);padding:.35rem .55rem;border:1px solid #333;font-size:.67rem;text-transform:uppercase">'+d.substring(0,3)+'</th>').join('')+
+    '</tr></thead><tbody>';
+  SLOTS.forEach(sl=>{
+    h+='<tr><td style="background:var(--bg2);padding:.3rem .55rem;font-weight:600;color:var(--muted);border:1px solid var(--border);white-space:nowrap;font-size:.7rem">'+sl.label+'<br><span style="font-weight:400;font-size:.65rem">'+sl.start+'–'+sl.end+'</span></td>';
+    DAYS.forEach((_,di)=>{
+      const v=(tt&&tt[sl.key])?tt[sl.key][di]||'':'';
+      h+='<td style="border:1px solid var(--border);padding:.18rem"><input data-sl="'+sl.key+'" data-di="'+di+'" value="'+v.replace(/"/g,'&quot;')+'" placeholder="—" style="padding:.26rem .4rem;font-size:.73rem;width:100%;background:#fff;border:1.5px solid var(--border);border-radius:4px;font-family:inherit"></td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  g.innerHTML=h;
+}
+function getTTFromGrid(){
+  const tt={};
+  SLOTS.forEach(sl=>{tt[sl.key]=Array(5).fill('');});
+  document.querySelectorAll('#tt-edit-grid input').forEach(inp=>{
+    tt[inp.dataset.sl][parseInt(inp.dataset.di)]=inp.value.trim();
+  });
+  return tt;
+}
+function saveTeacher(){
+  const name=document.getElementById('t-name').value.trim();
+  if(!name){alert('Settu inn nafn.');return;}
+  const data={name,email:document.getElementById('t-email').value.trim(),phone:document.getElementById('t-phone').value.trim(),stype:document.getElementById('t-stype').value,subj:document.getElementById('t-subj').value.trim(),tt:getTTFromGrid()};
+  if(_editTId){const idx=teachers.findIndex(t=>t.id===_editTId);teachers[idx]={...teachers[idx],...data};}
+  else{teachers.push({id:nextId++,...data});}
+  persist();renderTeachers();closeModal('ov-teacher');
+}
+function deleteTeacher(id){
+  if(!confirm('Eyða þessum kennara?'))return;
+  teachers=teachers.filter(t=>t.id!==id);persist();renderTeachers();
+}
+function renderTeachers(filter){
+  const list=document.getElementById('teacher-list');
+  let ts=teachers;
+  if(filter)ts=ts.filter(t=>t.name.toLowerCase().includes(filter.toLowerCase())||(t.subj||'  ').toLowerCase().includes(filter.toLowerCase()));
+  if(!ts.length){list.innerHTML='<div class="empty-state"><div class="empty-ico">👩‍🏫</div>Enginn kennari fundinn.</div>';return;}
+  list.innerHTML=ts.map(t=>{
+    let ttH='<table class="mini-tt"><thead><tr><th>Tímabil</th>'+DAYS.map(d=>'<th>'+d.substring(0,3)+'</th>').join('')+'</tr></thead><tbody>';
+    SLOTS.forEach(sl=>{
+      ttH+='<tr><td>'+sl.label+'<br><span style="font-size:.62rem">'+sl.start+'</span></td>';
+      DAYS.forEach((_,di)=>{
+        const v=t.tt[sl.key]?t.tt[sl.key][di]||'':'';
+        if(!v)ttH+='<td class="tt-empty">—</td>';
+        else if(isGaesla(v))ttH+='<td class="tt-break">'+v+'</td>';
+        else if(isPrep(v))ttH+='<td class="tt-prep">'+v.substring(0,14)+'</td>';
+        else ttH+='<td class="tt-teaching">'+v+'</td>';
+      });
+      ttH+='</tr>';
+    });
+    ttH+='</tbody></table>';
+    const badge=t.stype==='aðstoð'?'<span class="badge b-purple">Aðstoð</span>':'<span class="badge b-teal">Kennari</span>';
+    return'<div class="t-card"><div class="t-head"><div><div class="t-name">'+t.name+' '+badge+'</div><div class="t-meta">'+ [t.subj,t.email,t.phone].filter(Boolean).join(' · ')+'</div></div><div style="display:flex;gap:.4rem"><button class="btn btn-sm btn-ghost" onclick="openTeacherModal('+ t.id +')">Breyta</button><button class="btn btn-sm btn-danger" onclick="deleteTeacher('+ t.id +')">Eyða</button></div></div>'+ttH+'</div>';
+  }).join('');
+}
+function filterTeachers(v){renderTeachers(v);}
+
+// Saga
+function renderSaga(){
+  const tbody=document.getElementById('saga-tbody');
+  const rows=[];
+  Object.keys(dayPlans).sort().reverse().forEach(d=>{
+    Object.keys(dayPlans[d]).forEach(tid=>{
+      const p=dayPlans[d][tid];const t=teachers.find(x=>x.id===parseInt(tid));
+      const total=Object.values(p.assignments).filter(a=>a.needsCover||isGaesla(a.subject)).length;
+      const cov=Object.values(p.assignments).filter(a=>(a.needsCover||isGaesla(a.subject))&&(a.subId||a.unresolved)).length;
+      rows.push({d,t,p,total,cov,tid:parseInt(tid)});
+    });
+  });
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-ico">📂</div>Engin fjarvistasaga enn.</div></td></tr>';return;}
+  tbody.innerHTML=rows.map(r=>'<tr><td>'+fmtDate(r.d)+'</td><td><strong>'+(r.t?r.t.name:'?')+'</strong></td><td><span class="badge '+(TYPE_BADGE[r.p.type]||'b-gray')+'">'+r.p.type+'</span></td><td>'+(r.total===0?'Engir kennslustaðir':r.total+' tímar/gæslur')+'</td><td>'+(r.total?'<span class="badge '+(r.cov===r.total?'b-green':r.cov>0?'b-amber':'b-red')+'">'+ r.cov+'/'+r.total+'</span>':'—')+'</td><td><button class="btn btn-sm btn-danger" onclick="deleteAbs(' + JSON.stringify(r.d) + ',' + r.tid + ')">Eyða</button></td></tr>').join('');
+}
+function deleteAbs(d,tid){
+  if(!confirm('Eyða þessari fjarveru?'))return;
+  if(dayPlans[d])delete dayPlans[d][tid];
+  if(dayPlans[d]&&!Object.keys(dayPlans[d]).length)delete dayPlans[d];
+  persist();renderSaga();
+}
+
+// Tímaskráning
+function buildTimarRows(){
+  const rows=[];
+  Object.keys(dayPlans).sort().forEach(d=>{
+    Object.keys(dayPlans[d]).forEach(tid=>{
+      const p=dayPlans[d][tid];const absT=teachers.find(x=>x.id===parseInt(tid));
+      SLOTS.forEach(sl=>{
+        const a=p.assignments[sl.key];if(!a||!a.subId)return;
+        const sub=teachers.find(x=>x.id===a.subId);if(!sub)return;
+        const mins=calcMins(sub,d,sl.key);
+        const di=getDayIdx(d);const ss=sub.tt[sl.key]?sub.tt[sl.key][di]||'':'';
+        const teaching=ss&&!isPrep(ss)&&!isGaesla(ss);
+        const gerð=sl.type==='break'?'Gæsla':sub.stype==='aðstoð'?'Aðstoðarmaður':teaching?'Samkennsla':'Varatími';
+        rows.push({d,sub,absT,sl,absType:p.type,gerð,mins});
+      });
+    });
+  });
+  return rows;
+}
+function initTimarFilters(rows){
+  const subSel=document.getElementById('filt-sub');
+  const absSel=document.getElementById('filt-abs');
+  const slotSel=document.getElementById('filt-slot');
+  const ps=subSel.value,pa=absSel.value,psl=slotSel.value;
+  const subNames=[...new Set(rows.map(r=>r.sub.name))].sort();
+  const absNames=[...new Set(rows.map(r=>r.absT?r.absT.name:'').filter(Boolean))].sort();
+  const slotLabels=[...new Set(rows.map(r=>r.sl.label))];
+  subSel.innerHTML='<option value="">Allir</option>'+subNames.map(n=>'<option'+(n===ps?' selected':'')+'>'+n+'</option>').join('');
+  absSel.innerHTML='<option value="">Allir</option>'+absNames.map(n=>'<option'+(n===pa?' selected':'')+'>'+n+'</option>').join('');
+  slotSel.innerHTML='<option value="">Öll</option>'+slotLabels.map(s=>'<option'+(s===psl?' selected':'')+'>'+s+'</option>').join('');
+}
+function getFilteredRows(){
+  const all=buildTimarRows();initTimarFilters(all);
+  const sub=document.getElementById('filt-sub').value;
+  const abs=document.getElementById('filt-abs').value;
+  const type=document.getElementById('filt-type').value;
+  const slot=document.getElementById('filt-slot').value;
+  const from=document.getElementById('filt-from').value;
+  const to=document.getElementById('filt-to').value;
+  return all.filter(r=>{
+    if(sub&&r.sub.name!==sub)return false;
+    if(abs&&r.absT&&r.absT.name!==abs)return false;
+    if(type&&r.absType!==type)return false;
+    if(slot&&r.sl.label!==slot)return false;
+    if(from&&r.d<from)return false;
+    if(to&&r.d>to)return false;
+    return true;
+  });
+}
+function clearTimarFilters(){
+  ['filt-sub','filt-abs','filt-type','filt-slot','filt-from','filt-to'].forEach(id=>{document.getElementById(id).value='';});
+  renderTimar();
+}
+function renderTimar(){
+  const rows=getFilteredRows();
+  const tbody=document.getElementById('timar-tbody');
+  const sum=document.getElementById('timar-summary');
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-ico">📋</div>Engar niðurstöður.</div></td></tr>';sum.innerHTML='';return;}
+  const totalMins=rows.reduce((a,r)=>a+r.mins,0);
+  sum.innerHTML='<strong>'+rows.length+'</strong> færslur · <strong>'+totalMins+'</strong> mínútur ('+Math.floor(totalMins/60)+'klst '+totalMins%60+'mín)';
+  tbody.innerHTML=rows.map(r=>'<tr><td>'+fmtDate(r.d)+'</td><td><strong>'+r.sub.name+'</strong></td><td>'+(r.absT?r.absT.name:'?')+'</td><td>'+r.sl.label+' '+r.sl.start+'–'+r.sl.end+'</td><td><span class="badge '+(TYPE_BADGE[r.absType]||'b-gray')+'">'+r.absType+'</span></td><td><span class="badge '+(GERÐ_BADGE[r.gerð]||'b-gray')+'">'+r.gerð+'</span></td><td><strong>'+r.mins+'</strong></td></tr>').join('');
+}
+function exportCSV(){
+  const rows=getFilteredRows();
+  if(!rows.length){alert('Engar færslur til að flytja út.');return;}
+  const hdr=['Dagsetning','Staðgengill','Fjarverandi','Tímabil','Tegund fjarveru','Gerð','Mínútur'];
+  const data=[hdr,...rows.map(r=>[r.d,r.sub.name,r.absT?r.absT.name:'',r.sl.label+' '+r.sl.start+'-'+r.sl.end,r.absType,r.gerð,r.mins])];
+  const csv='\uFEFF'+data.map(row=>row.map(c=>'"'+c+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='staðgengjar_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
